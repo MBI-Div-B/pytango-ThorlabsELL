@@ -29,6 +29,7 @@ class ThorlabsELLStage(Device):
         self.info_stream("Connecting to Tango controller device {:s} ...".format(self.CtrlDevice))
         try:
             self.ctrl = DeviceProxy(self.CtrlDevice)
+            self.ctrl.add_rotator(self.Address)
             self.set_state(DevState.ON)
         except:
             self.error_stream("Cannot connect!")

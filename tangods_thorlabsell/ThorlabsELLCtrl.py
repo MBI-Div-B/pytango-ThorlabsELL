@@ -19,6 +19,7 @@ class ThorlabsELLCtrl(Device):
         self.info_stream("Connecting to controller on port {:s} ...".format(self.Port))
         try:
             self.controller = elliptec.Controller(self.Port, debug=False)
+            self.stages = {}
             self.set_state(DevState.ON)
         except:
             self.error_stream("Cannot connect!")
@@ -27,17 +28,21 @@ class ThorlabsELLCtrl(Device):
     def delete_device(self):
         self.controller.close_connection()
 
+    @command(dtype_in=str)
+    def add_rotator(self, address):
+        self.stages[address] = elliptec.Rotator(self.controller, address, debug=False)
+
     @command(dtype_in=str, dtype_out=float)
     def get_angle(self, address):
-        return elliptec.Rotator(self.controller, address, debug=False).get_angle()
+        return self.stages[address].get_angle()
     
     @command(dtype_in=str)
     def set_angle(self, cmd):
-        elliptec.Rotator(self.controller, cmd.split(';')[0], debug=False).set_angle(float(cmd.split(';')[1]))
+        self.stages[cmd.split(';')[0]].set_angle(float(cmd.split(';')[1]))
     
     @command(dtype_in=str)
     def home(self, address):
-        elliptec.Rotator(self.controller, address, debug=False).home()
+        self.stages[address].home()
 
 # start the server
 if __name__ == "__main__":
